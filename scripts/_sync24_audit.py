@@ -231,6 +231,19 @@ check('Единая форма PDF', 'ровно 2 страницы', F['org_pdf
 for name in ['README.md (корень)', 'README_итоговый_пакет.md', 'Инструкция v23', 'Методика v23']:
     t = cur if name.startswith('README_итоговый') else DOCS[name]
     check(name, 'упомянута единая форма', 'единая форма' in t.lower() or 'Приложение №2' in t)
+# ---------- памятка эксперта и перекрёстная верификация (этап 24, v24.0) ----------
+for fn in ['15_Памятка_эксперта_единая_форма_v24.md', '15_Памятка_эксперта_единая_форма_v24.pdf']:
+    check('Поставка', 'файл памятки существует: ' + fn, os.path.exists(os.path.join(OUT, fn)))
+_pm = io.open(os.path.join(OUT, '15_Памятка_эксперта_единая_форма_v24.pdf'), 'rb').read()
+F['pamyatka_pages'] = fact('Памятка PDF: страниц', len(re.findall(rb'/Type\s*/Page[^s]', _pm)))
+check('Памятка PDF', 'ровно 2 страницы', F['pamyatka_pages'] == 2, str(F['pamyatka_pages']))
+_pmd = rd(os.path.join(OUT, '15_Памятка_эксперта_единая_форма_v24.md'))
+for _t in ['1 — да', 'возможно да', 'неопределённо', 'Групповой сигнал', 'Н/О']:
+    check('Памятка MD', 'содержит «%s»' % _t, _t in _pmd)
+check('Поставка', 'перекрёстный верификатор HTML↔Excel существует', os.path.exists(os.path.join(HERE, 'verify_cross_24.py')))
+for name in ['README.md (корень)', 'README_итоговый_пакет.md']:
+    t = cur if name.startswith('README_итоговый') else DOCS[name]
+    check(name, 'упомянуты памятка и перекрёстная верификация', ('памятка' in t.lower()) and ('verify_cross_24' in t))
 
 # ---------- ВЫВОД ----------
 print('=' * 78)
