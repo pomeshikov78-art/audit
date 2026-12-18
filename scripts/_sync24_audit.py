@@ -211,6 +211,19 @@ check('HTML', 'печатная форма Приложение №2', 'Прил
 check('HTML', 'нет печатного блока Р в единой форме', 'БЛОК РЕЗУЛЬТАТИВНОСТИ' not in html.split('function ankFormHTML')[1].split('function printTab')[0])
 for fn in ['14_Единая_форма_анкеты_Приложение_2_v23.pdf', '14_Единая_форма_анкеты_Приложение_2_v23.docx']:
     check('Поставка', 'файл единой формы существует: ' + fn, os.path.exists(os.path.join(OUT, fn)))
+# структура печатных бланков единой формы (только стандартная библиотека)
+_docx = os.path.join(OUT, '14_Единая_форма_анкеты_Приложение_2_v23.docx')
+with zipfile.ZipFile(_docx) as _z:
+    _dx = _z.read('word/document.xml').decode('utf-8')
+F['org_docx_breaks'] = fact('Единая форма DOCX: явных разрывов страниц', len(re.findall(r'<w:br[^>]*w:type="page"', _dx)))
+check('Единая форма DOCX', 'ровно 1 разрыв страницы (после Ц6)', F['org_docx_breaks'] == 1, str(F['org_docx_breaks']))
+for _t in ['Приложение №2', 'Обеспеченность ресурсами', 'СТОП-ФАКТОРЫ', '«КРАСНЫЕ» ВОПРОСЫ']:
+    check('Единая форма DOCX', 'содержит «%s»' % _t, _t in _dx)
+_pdf = os.path.join(OUT, '14_Единая_форма_анкеты_Приложение_2_v23.pdf')
+_raw = io.open(_pdf, 'rb').read()
+F['org_pdf_pages'] = fact('Единая форма PDF: объектов /Type /Page', len(re.findall(rb'/Type\s*/Page[^s]', _raw)))
+check('Единая форма PDF', 'заголовок %PDF', _raw[:4] == b'%PDF')
+check('Единая форма PDF', 'ровно 2 страницы', F['org_pdf_pages'] == 2, str(F['org_pdf_pages']))
 for name in ['README.md (корень)', 'README_итоговый_пакет.md', 'Инструкция v23', 'Методика v23']:
     t = cur if name.startswith('README_итоговый') else DOCS[name]
     check(name, 'упомянута единая форма', 'единая форма' in t.lower() or 'Приложение №2' in t)

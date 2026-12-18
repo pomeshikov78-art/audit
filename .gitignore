@@ -1,4 +1,5 @@
 node_modules/
 *.log
 *.bundle
+.venv/
 uploads/org_form_v23_page_*.png
