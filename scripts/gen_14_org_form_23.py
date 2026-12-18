@@ -140,6 +140,18 @@ def dtable(rows):
             t.cell(i,0).merge(t.cell(i,2))
             if isinstance(r[3],Paragraph) and r[3].text in ('да',D['sections'][0]['low'],D['sections'][1]['low']): pass
         elif isinstance(r[1],Paragraph) and r[2]=='' and r[3]=='': t.cell(i,1).merge(t.cell(i,2))
+    # Слияние ячеекconcatенирует абзацы всех объединяемых ячеек; убираем пустые,
+    # иначе служебные строки (заголовок направления, «Ответ», подписи шкалы) раздуваются на несколько строк.
+    from docx.table import _Cell as Cell
+    for row in t.rows:
+        for tc in row._tr.tc_lst:  # ровно один раз на физическую ячейку (включая объединённые)
+            ps=Cell(tc,row).paragraphs
+            keep=[p for p in ps if p.text.strip()]
+            if keep:
+                for p in ps:
+                    if not p.text.strip(): p._element.getparent().remove(p._element)
+            else:
+                for p in ps[1:]: p._element.getparent().remove(p._element)
     return t
 
 dpar('Приложение №2',True,'right',10.5)

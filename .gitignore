@@ -3,3 +3,4 @@ node_modules/
 *.bundle
 .venv/
 uploads/org_form_v23_page_*.png
+uploads/docx_v23_page_*.png

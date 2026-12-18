@@ -217,6 +217,10 @@ with zipfile.ZipFile(_docx) as _z:
     _dx = _z.read('word/document.xml').decode('utf-8')
 F['org_docx_breaks'] = fact('Единая форма DOCX: явных разрывов страниц', len(re.findall(r'<w:br[^>]*w:type="page"', _dx)))
 check('Единая форма DOCX', 'ровно 1 разрыв страницы (после Ц6)', F['org_docx_breaks'] == 1, str(F['org_docx_breaks']))
+# Объединённые ячейки не должны накапливать пустые абзацы (иначе служебные строки раздуваются и бланк уходит на 3–4 страницы).
+_tc_paras = [len(re.findall(r'<w:p[ >]', _tc)) for _tc in re.findall(r'<w:tc>.*?</w:tc>', _dx, re.S)]
+F['org_docx_maxparas'] = fact('Единая форма DOCX: макс. абзацев в ячейке', max(_tc_paras) if _tc_paras else 0)
+check('Единая форма DOCX', 'в каждой ячейке ровно 1 абзац (нет раздутых объединений)', F['org_docx_maxparas'] == 1, str(F['org_docx_maxparas']))
 for _t in ['Приложение №2', 'Обеспеченность ресурсами', 'СТОП-ФАКТОРЫ', '«КРАСНЫЕ» ВОПРОСЫ']:
     check('Единая форма DOCX', 'содержит «%s»' % _t, _t in _dx)
 _pdf = os.path.join(OUT, '14_Единая_форма_анкеты_Приложение_2_v23.pdf')
